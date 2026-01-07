@@ -1,0 +1,47 @@
+:root {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  /* Wymuszamy tryb ciemny systemowy */
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  /* Kolor tła zgodny z Bootstrap Dark */
+  background-color: #212529; 
+  color: #f8f9fa;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* KLUCZOWA POPRAWKA DLA VITE + BOOTSTRAP */
+#root {
+  width: 100%;
+  max-width: 100%; /* Usuwamy ograniczenie 1280px, które daje Vite */
+  margin: 0;
+  padding: 0;
+  text-align: left; /* Usuwamy centrowanie tekstu */
+}
+
+/* Stylizacja paska przewijania (żeby pasował do ciemnego motywu) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #212529;
+}
+::-webkit-scrollbar-thumb {
+  background: #495057;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6c757d;
+}
