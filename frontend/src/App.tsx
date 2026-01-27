@@ -1,6 +1,8 @@
+// frontend/src/App.tsx
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Container, Table, Spinner, Alert, Badge, Button, Stack, Modal, Form, Navbar } from 'react-bootstrap';
+import { Login } from './Login'; // <--- Importujemy komponent logowania
 
 // --- TYPY ---
 interface Asset {
@@ -14,7 +16,10 @@ interface Asset {
 const INITIAL_FORM_STATE = { name: '', value: '', purchaseDate: '', isActive: true };
 
 function App() {
-  // --- STANY ---
+  // --- STANY AUTENTYKACJI (NOWE) ---
+  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+
+  // --- STANY APLIKACJI ---
   const [assets, setAssets] = useState<Asset[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -25,8 +30,24 @@ function App() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState(INITIAL_FORM_STATE);
 
+  // --- EFEKT AUTENTYKACJI (NOWE) ---
+  // To zarządza tokenem. Jak jest token -> doklej go do Axiosa. Jak nie ma -> wyczyść.
+  useEffect(() => {
+    if (token) {
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+      localStorage.setItem('token', token);
+      fetchAssets(); // Pobierz dane dopiero jak mamy token
+    } else {
+      delete axios.defaults.headers.common['Authorization'];
+      localStorage.removeItem('token');
+      setAssets([]); // Wyczyść dane z pamięci po wylogowaniu
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
+
   // --- API ---
   const fetchAssets = async () => {
+    if (!token) return; // Nie pobieraj, jak nie jesteś zalogowany
     setLoading(true);
     try {
       const response = await axios.get(`http://localhost:3000/assets?limit=${LIMIT}&offset=${offset}`);
@@ -39,8 +60,9 @@ function App() {
     }
   };
 
+  // Odświeżanie przy paginacji (działa tylko jak jest token)
   useEffect(() => {
-    fetchAssets();
+    if (token) fetchAssets();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offset]);
 
@@ -68,6 +90,11 @@ function App() {
     }
   };
 
+  const handleLogout = () => {
+    setToken(null);
+    setOffset(0);
+  };
+
   // --- HANDLERY ---
   const closeModal = () => { setShowModal(false); setEditingId(null); setFormData(INITIAL_FORM_STATE); };
   const openAdd = () => { setEditingId(null); setFormData(INITIAL_FORM_STATE); setShowModal(true); };
@@ -92,13 +119,24 @@ function App() {
     setFormData({ ...formData, isActive: e.target.value === 'true' });
   };
 
+  // --- WARUNEK LOGOWANIA (STRAŻNIK) ---
+  if (!token) {
+    return <Login onLoginSuccess={(t) => setToken(t)} />;
+  }
+
+  // --- GŁÓWNA APLIKACJA ---
   return (
     <>
       <Navbar bg="dark" variant="dark" className="mb-4 border-bottom border-secondary">
         <Container>
           <Navbar.Brand className="fw-bold">💻 IT Asset Manager</Navbar.Brand>
-          {/* NOWOŚĆ: Grupa przycisków w Stacku */}
+          
           <Stack direction="horizontal" gap={2}>
+            {/* Przycisk Wyloguj (NOWY) */}
+            <Button variant="outline-danger" size="sm" onClick={handleLogout}>
+              Wyloguj
+            </Button>
+            <div className="vr text-white" />
             <Button variant="outline-light" size="sm" onClick={fetchAssets} disabled={loading}>
               {loading ? '⏳' : 'Odśwież'}
             </Button>
@@ -159,7 +197,7 @@ function App() {
               <Button variant="outline-secondary" onClick={() => offset >= LIMIT && setOffset(offset - LIMIT)} disabled={offset === 0}>
                 &larr; Poprzednia
               </Button>
-              <span className="text-white small">Strona: {(offset / LIMIT) + 1}</span>
+              <span className="text-white small">Strona: {Math.floor(offset / LIMIT) + 1}</span>
               <Button variant="outline-secondary" onClick={() => setOffset(offset + LIMIT)} disabled={assets.length < LIMIT}>
                 Następna &rarr;
               </Button>

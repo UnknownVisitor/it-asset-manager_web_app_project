@@ -20,10 +20,10 @@ export class CreateAssetDto {
 
   @IsNumber()
   @Min(0)
-  @Type(() => Number) // Zamienia string na liczbę (przydatne przy formularzach)
+  @Type(() => Number) // Zamienia string na liczbę
   value: number;
 
-  @IsDateString() // Sprawdza czy data jest w formacie ISO (np. 2023-12-01)
+  @IsDateString() // format ISO (np. 2023-12-01)
   purchaseDate: string;
 
   @IsBoolean()

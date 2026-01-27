@@ -18,7 +18,6 @@ export class AssetsController {
 
   @Post()
   create(@Body() createAssetDto: CreateAssetDto) {
-    // Tu była zmiana - teraz wywołujemy serwis!
     return this.assetsService.create(createAssetDto);
   }
 

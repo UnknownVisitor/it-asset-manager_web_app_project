@@ -8,7 +8,7 @@ import { Asset } from './entities/asset.entity';
 @Injectable()
 export class AssetsService {
   constructor(
-    @InjectRepository(Asset)
+    @InjectRepository(Asset) //do pobrania repozytorium Asset
     private assetRepository: Repository<Asset>,
   ) {}
 
@@ -18,11 +18,11 @@ export class AssetsService {
     return this.assetRepository.save(asset);
   }
 
-  // Pobieranie z paginacją (wymóg na 4.0)
+  // Pobieranie z paginacją
   async findAll(limit: number = 20, offset: number = 0) {
     const [items, total] = await this.assetRepository.findAndCount({
-      take: limit,
-      skip: offset,
+      take: limit, // Pobieramy 'limit' rekordów (na 1 stronę, np. 5)
+      skip: offset, // Pomijamy pierwsze 'offset' rekordów (dla 2 strony to 5)
       order: { createdAt: 'DESC' }, // Najnowsze na górze
     });
 
